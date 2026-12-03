@@ -12,6 +12,7 @@
     <rect x="5" y="36" width="47" height="13" rx="6.5" transform="rotate(7 5 36)" fill="#fffaf0" stroke="#ded8cd" />
     <circle cx="52" cy="30" r="7" fill="#fffaf0" stroke="#ded8cd" />
   </svg>
+  <span class="christmas-hint" hidden aria-hidden="true">Ein Klick, und es schneit.</span>
 </button>
 
 <script is:inline data-christmas-script>
@@ -31,6 +32,15 @@
 
     hat.hidden = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hint = hat.querySelector('.christmas-hint');
+    const hintKey = 'christmas-hint-seen';
+    let hintTimer;
+    let hideHintTimer;
+    const dismissHint = () => {
+      clearTimeout(hintTimer);
+      clearTimeout(hideHintTimer);
+      hint.hidden = true;
+    };
     let snow;
     const stop = () => {
       snow?.remove();
@@ -43,13 +53,30 @@
       stop();
       hat.disabled = reducedMotion.matches;
       if (reducedMotion.matches) {
+        dismissHint();
         hat.setAttribute('aria-label', 'Weihnachtsmütze – Schneefall bei reduzierter Bewegung deaktiviert');
         hat.title = 'Frohe Weihnachten! Schneefall bei reduzierter Bewegung deaktiviert';
       }
     };
     updateMotion();
     reducedMotion.addEventListener('change', updateMotion);
+    if (!reducedMotion.matches) {
+      hintTimer = setTimeout(() => {
+        if (document.hidden || reducedMotion.matches || snow) return;
+        try {
+          if (sessionStorage.getItem(hintKey)) return;
+          sessionStorage.setItem(hintKey, '1');
+        } catch {
+          // Without session storage, omit the hint rather than repeat it on every page.
+          return;
+        }
+        hint.hidden = false;
+        hideHintTimer = setTimeout(dismissHint, 8000);
+      }, 3000);
+    }
     hat.addEventListener('click', () => {
+      dismissHint();
+      try { sessionStorage.setItem(hintKey, '1'); } catch {}
       if (snow) return stop();
       if (reducedMotion.matches) return;
       snow = document.createElement('div');
@@ -66,7 +93,10 @@
       hat.title = 'Schneefall ausschalten (auch mit Escape)';
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && snow) stop();
+      if (event.key === 'Escape') {
+        if (!hint.hidden) dismissHint();
+        if (snow) stop();
+      }
     });
     document.addEventListener('visibilitychange', () => {
       if (snow) snow.style.animationPlayState = document.hidden ? 'paused' : 'running';
@@ -107,6 +137,32 @@
 
   .christmas-hat:disabled {
     cursor: default;
+  }
+
+  .christmas-hint {
+    position: absolute;
+    top: calc(100% + 1.5rem);
+    left: 0;
+    width: max-content;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.75rem;
+    background: var(--brand);
+    color: var(--bg-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    box-shadow: 0 6px 18px rgb(15 46 42 / 18%);
+  }
+
+  .christmas-hint::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 16px;
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    transform: rotate(45deg);
   }
 
   :global(.christmas-snow) {

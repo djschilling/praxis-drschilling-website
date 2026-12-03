@@ -58,6 +58,12 @@ an die Seiten-URL hängen: Die Mütze erscheint wie in der Weihnachtszeit;
 der Schnee startet auch dann erst nach einem Klick auf die Mütze.
 Die Einstellung „Bewegung reduzieren“ verhindert Schneefall auch im Testmodus.
 Der Testmodus gilt nur für den jeweiligen Seitenaufruf und wird nicht gespeichert.
+Nach drei Sekunden lädt die anklickbare Sprechblase „Ein Klick, und es schneit.“ zum
+Ausprobieren ein und verschwindet nach acht Sekunden oder beim Anklicken.
+`sessionStorage` verhindert Wiederholungen innerhalb derselben Tab-Sitzung,
+auch beim Seitenwechsel oder Neuladen. Nach einem Klick auf die Mütze wird kein
+Hinweis mehr gezeigt. Bei reduzierter Bewegung oder gesperrtem Sitzungsspeicher
+bleibt die Sprechblase aus.
 
 Die Favicons sind nur verkleinerte Fassungen dieser Original-Bildmarke, keine
 separate SVG-Zeichnung. PNGs (16/32/48 px), ICO und Apple-Touch-Icon (180 px)
