@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const readPage = (path) => readFileSync(new URL(`../dist/${path}index.html`, import.meta.url), 'utf8');
 
@@ -16,19 +17,49 @@ test('all pages enable Web Vitals while retaining tracker privacy restrictions',
   }
 });
 
-test('contact events distinguish actions, not treatments, and exclude emergency numbers', () => {
-  const links = [...readPage('').matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag);
-  const phoneLinks = links.filter((tag) => tag.includes('href="tel:+4970727031"'));
-  assert.ok(phoneLinks.length > 0);
-  for (const tag of links) {
-    const href = tag.match(/href="([^"]+)"/)?.[1];
-    const expected = href === 'tel:+4970727031' ? 'kontakt-telefon'
-      : href === '#oeffnungszeiten' ? 'kontakt-oeffnungszeiten'
-      : href?.startsWith('https://www.google.de/maps/') ? 'kontakt-route' : undefined;
-    assert.equal(tag.match(/data-umami-event="([^"]+)"/)?.[1], expected, href);
-    assert.doesNotMatch(tag, /data-umami-event-[\w-]+=/, 'No additional event properties');
+test('contact links use native destinations without Umami interception', () => {
+  const html = readPage('');
+  assert.doesNotMatch(html, /<[^>]+\sdata-umami-event\b/);
+  assert.match(html, /href="tel:\+4970727031"/);
+  assert.match(html, /href="tel:112"/);
+  assert.match(html, /href="#oeffnungszeiten"/);
+  assert.match(html, /id="oeffnungszeiten"/);
+  assert.match(html, /<a\b[^>]*href="https:\/\/www.google.de\/maps\/dir\/[^>]*target="_blank"/);
+});
+
+test('only practice contact actions are counted, after native click dispatch', () => {
+  const html = readPage('');
+  const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1]).find((source) => source.includes('kontakt-telefon'));
+  assert.ok(script);
+  const links = new Map([
+    ['a[href="tel:+4970727031"]', new EventTarget()],
+    ['a[href="#oeffnungszeiten"]', new EventTarget()],
+    ['a[href^="https://www.google.de/maps/"]', new EventTarget()]
+  ]);
+  const tasks = [];
+  const events = [];
+  const window = {};
+  runInNewContext(script, {
+    document: { querySelectorAll(selector) {
+      assert.ok(links.has(selector), `Unexpected tracking selector: ${selector}`);
+      return [links.get(selector)];
+    } },
+    window, setTimeout: (task) => tasks.push(task)
+  });
+  for (const track of [
+    undefined,
+    () => { throw Error('blocked'); },
+    () => Promise.reject(Error('offline')),
+    (...args) => { events.push(args); return new Promise(() => {}); }
+  ]) {
+    window.umami = track && { track };
+    for (const link of links.values()) {
+      assert.equal(link.dispatchEvent(new Event('click', { cancelable: true })), true);
+    }
+    assert.deepEqual(events, []);
+    assert.equal(tasks.length, links.size);
+    for (const task of tasks.splice(0)) task();
   }
-  assert.ok(links.some((tag) => tag.includes('href="tel:112"')));
-  assert.ok(links.some((tag) => tag.includes('data-umami-event="kontakt-route"')));
-  assert.ok(links.some((tag) => tag.includes('data-umami-event="kontakt-oeffnungszeiten"')));
+  assert.deepEqual(events, [['kontakt-telefon'], ['kontakt-oeffnungszeiten'], ['kontakt-route']]);
 });

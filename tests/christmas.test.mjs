@@ -97,14 +97,18 @@ test('snow hint appears once per session, expires, and is suppressed after an ea
   const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
   const script = html.match(/<script\b[^>]*data-christmas-script[^>]*>([\s\S]*?)<\/script>/)[1];
   const storage = new Map();
-  const visit = ({ reduced = false, blocked = false } = {}) => {
+  const visit = ({ reduced = false, blocked = false, noticeBottom } = {}) => {
     const hat = new Element();
+    hat.getBoundingClientRect = () => ({ bottom: 48 });
     const body = new Element();
     const timers = new Map();
     let now = 0;
     let nextId = 0;
     const document = Object.assign(new EventTarget(), {
-      body, querySelector: () => hat, createElement: () => new Element()
+      body,
+      querySelector: (selector) => selector === '.christmas-hat' ? hat :
+        noticeBottom === undefined ? null : { getBoundingClientRect: () => ({ bottom: noticeBottom }) },
+      createElement: () => new Element()
     });
     runInNewContext(script, {
       URLSearchParams, document,
@@ -131,7 +135,10 @@ test('snow hint appears once per session, expires, and is suppressed after an ea
       now = target;
     } };
   };
-  const first = visit();
+  const announced = visit({ noticeBottom: 150 });
+  announced.advance(3000);
+  assert.equal(announced.hint.hidden, true, 'The hint must not cover a practice notice');
+  const first = visit({ noticeBottom: -20 });
   first.advance(2999);
   assert.equal(first.hint.hidden, true);
   first.advance(1);

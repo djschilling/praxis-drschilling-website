@@ -34,7 +34,7 @@ import MainLayout from '../layouts/MainLayout.astro';
           <h2 class="text-xl font-semibold text-praxis-deep">Kontakt</h2>
           <ul class="mt-3 space-y-1 leading-relaxed">
             <li>
-              Telefon:
+              Telefon:{' '}
               <a href={`tel:${praxis.phoneTel}`} class="font-semibold text-praxis-deep link-underline">
                 {praxis.phoneDisplay}
               </a>
@@ -111,7 +111,7 @@ import MainLayout from '../layouts/MainLayout.astro';
               <dd class="mt-1">
                 {praxis.districtChamber.name}<br />
                 {praxis.districtChamber.street}, {praxis.districtChamber.zipCity}<br />
-                Telefon:
+                Telefon:{' '}
                 <a
                   href={`tel:${praxis.districtChamber.phoneTel}`}
                   class="font-semibold text-praxis-deep link-underline"

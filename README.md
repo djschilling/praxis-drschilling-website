@@ -5,8 +5,14 @@ Neue Webseite mit Astro + Tailwind fuer die Hausarztpraxis in Gomaringen.
 ## Start
 
 Voraussetzung: Node.js ab 22.23.4; GitHub Actions verwendet Node.js 24.
-Die Website nutzt Astro 7 und Tailwind CSS 3 über die PostCSS-Konfiguration
-in `astro.config.mjs` (ohne die ältere `@astrojs/tailwind`-Integration).
+Die Website nutzt Astro 7 und Tailwind CSS 4 über `@tailwindcss/vite` in
+`astro.config.mjs`. Farben, Schrift und Schatten stehen im `@theme`-Block
+in `src/styles/global.css`. Tailwind übernimmt die Browserpräfixe selbst.
+
+SVGO 4.1.0 fordert `css-what` 7 an. Die Sicherheitskorrekturen sind erst ab
+8.1.0 verfügbar. Deshalb setzt `package.json` für diesen Zweig einschließlich
+`css-select` einen npm-Override. Beim nächsten SVGO-Update prüfen, ob der Override
+entfallen kann (`npm ls css-what` und `npm audit`).
 
 ```bash
 npm ci
@@ -20,8 +26,9 @@ npm run build
 npm run preview
 ```
 
-`npm test` baut die Website und prüft die zeitgesteuerten Hinweise einschließlich
-überlappender Zeiträume, Tab-Rückkehr und Zeitumstellung. Der Deployment-Workflow
+`npm test` baut die Website und prüft die Analytics-Einbindung, die Weihnachtsfunktion
+und die zeitgesteuerten Hinweise einschließlich überlappender Zeiträume, Tab-Rückkehr
+und Zeitumstellung. Der Deployment-Workflow
 führt dieselben Prüfungen vor dem Upload aus.
 
 ## Sprechzeiten und Hinweise pflegen
@@ -46,7 +53,14 @@ fehlenden automatischen Filterung lesbar. Abgelaufene Hinweise regelmäßig entf
 ## Logo und Favicon
 
 Die Navigation auf Startseite, Impressum und Datenschutz verwendet das Landschaftslogo
-mit Sonne (`public/images/brand/landschaft-c.png`, transparente PNG, 528 × 382 px).
+mit Sonne als WebP (192 × 139 px, für bis zu dreifache Pixeldichte). Das Original
+`public/images/brand/landschaft-c.png` (528 × 382 px) bleibt für Druck, Favicons und
+strukturierte Daten erhalten. WebP nach Änderungen mit Sharp neu erzeugen:
+
+```sh
+node -e "require('sharp')('public/images/brand/landschaft-c.png').resize(192).webp({lossless:true}).toFile('public/images/brand/landschaft-c-192.webp')"
+```
+
 Die zweizeilige HTML-Wortmarke steht in `src/components/Brand.astro`:
 „MVZ Gomaringen“ in Fraunces 550, „Praxis Dr. Schilling · Hausarzt“ in Figtree 400.
 Im Hero wird kein zusätzliches Logo angezeigt.
@@ -62,8 +76,8 @@ Nach drei Sekunden lädt die anklickbare Sprechblase „Ein Klick, und es schnei
 Ausprobieren ein und verschwindet nach acht Sekunden oder beim Anklicken.
 `sessionStorage` verhindert Wiederholungen innerhalb derselben Tab-Sitzung,
 auch beim Seitenwechsel oder Neuladen. Nach einem Klick auf die Mütze wird kein
-Hinweis mehr gezeigt. Bei reduzierter Bewegung oder gesperrtem Sitzungsspeicher
-bleibt die Sprechblase aus.
+Hinweis mehr gezeigt. Bei reduzierter Bewegung, gesperrtem Sitzungsspeicher oder
+einem sichtbaren Praxishinweis unter der Kopfzeile bleibt die Sprechblase aus.
 
 Die Favicons sind nur verkleinerte Fassungen dieser Original-Bildmarke, keine
 separate SVG-Zeichnung. PNGs (16/32/48 px), ICO und Apple-Touch-Icon (180 px)

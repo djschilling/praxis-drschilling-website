@@ -96,3 +96,14 @@ test('no-JavaScript output explains filtering and leaves dated notices readable'
   if (hinweise.length) assert.doesNotMatch(section, /\shidden(?:[\s=>])/);
   assert.equal([...section.matchAll(/<article\b/g)].length, hinweise.length);
 });
+
+test('search engines get the actual closure dates, not the announcement period', () => {
+  const clinic = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const closures = clinic.specialOpeningHoursSpecification;
+  assert.deepEqual(closures.map((entry) => entry.validFrom), hinweise.flatMap((notice) => notice.geschlossenAm ?? []));
+  for (const entry of closures) {
+    assert.equal(entry.validThrough, entry.validFrom);
+    assert.equal(entry.opens, '00:00');
+    assert.equal(entry.closes, '00:00');
+  }
+});

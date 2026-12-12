@@ -1,6 +1,32 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source("../");
+
+@theme {
+  --color-praxis-deep: #164039;
+  --color-praxis-mid: #1f5a50;
+  --color-praxis-accent: #2f6f7a;
+  --color-praxis-soft: #d7e8eb;
+  --color-praxis-mist: #eef3f1;
+  --color-praxis-highlight: #c4a35a;
+  --color-praxis-ink: #152826;
+  --font-sans: 'Figtree', 'Segoe UI', sans-serif;
+  --shadow-lift: 0 12px 30px rgba(47, 111, 122, 0.16);
+}
+
+/* Preserve the original sRGB alpha values instead of mixing white in OKLab. */
+@theme inline {
+  --color-white-5: rgb(255 255 255 / 5%);
+  --color-white-10: rgb(255 255 255 / 10%);
+  --color-white-15: rgb(255 255 255 / 15%);
+  --color-white-35: rgb(255 255 255 / 35%);
+  --color-white-45: rgb(255 255 255 / 45%);
+  --color-white-50: rgb(255 255 255 / 50%);
+  --color-white-55: rgb(255 255 255 / 55%);
+  --color-white-65: rgb(255 255 255 / 65%);
+  --color-white-70: rgb(255 255 255 / 70%);
+  --color-white-75: rgb(255 255 255 / 75%);
+  --color-white-80: rgb(255 255 255 / 80%);
+  --color-white-85: rgb(255 255 255 / 85%);
+}
 
 @font-face {
   font-family: 'Figtree';
@@ -19,18 +45,13 @@
 }
 
 :root {
-  --bg-mist: #eef3f1;
+  --bg-mist: var(--color-praxis-mist);
   --bg-soft: #f7faf8;
   --bg-deep: #0f2e2a;
-  --text-main: #152826;
+  --text-main: var(--color-praxis-ink);
   --text-soft: #3d524e;
-  --brand: #164039;
-  --brand-mid: #1f5a50;
-  --accent: #2f6f7a;
-  --accent-soft: #d7e8eb;
-  --highlight: #c4a35a;
+  --brand: var(--color-praxis-deep);
   --line: #c9d8d3;
-  --surface: rgba(255, 255, 255, 0.72);
 }
 
 html {
@@ -41,21 +62,21 @@ html {
 body {
   margin: 0;
   color: var(--text-main);
-  font-family: 'Figtree', 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
   background:
     radial-gradient(ellipse 80% 50% at 0% 0%, rgba(47, 111, 122, 0.12), transparent 55%),
     radial-gradient(ellipse 60% 40% at 100% 10%, rgba(196, 163, 90, 0.1), transparent 50%),
     linear-gradient(180deg, var(--bg-mist) 0%, var(--bg-soft) 45%, #e8efec 100%);
 }
 
-h1,
-h2,
-h3,
-h4,
-.brand-font {
-  font-family: 'Fraunces', 'Georgia', serif;
-  letter-spacing: -0.02em;
-  font-optical-sizing: auto;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: 'Fraunces', 'Georgia', serif;
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
+  }
 }
 
 ::selection {
@@ -87,14 +108,13 @@ h4,
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(2%, -1.5%, 0) scale(1.03);
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.03);
   }
 }
 
 .hero-photo {
   animation: drift 28s ease-in-out infinite;
   transform-origin: 60% 40%;
-  will-change: transform;
 }
 
 .hero-scrim {
@@ -124,7 +144,7 @@ h4,
 }
 
 .site-header {
-  background-color: #f7faf8;
+  background-color: var(--bg-soft);
 }
 
 .site-header > .section-pad {
@@ -159,7 +179,7 @@ h4,
 }
 
 .brand-practice {
-  font-family: 'Figtree', 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.35;
   white-space: nowrap;

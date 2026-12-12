@@ -63,6 +63,8 @@
     if (!reducedMotion.matches) {
       hintTimer = setTimeout(() => {
         if (document.hidden || reducedMotion.matches || snow) return;
+        const notice = document.querySelector('[data-hinweise]:not([hidden])');
+        if (notice && notice.getBoundingClientRect().bottom > hat.getBoundingClientRect().bottom) return;
         try {
           if (sessionStorage.getItem(hintKey)) return;
           sessionStorage.setItem(hintKey, '1');
