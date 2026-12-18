@@ -8,11 +8,12 @@ const { href = baseUrl } = Astro.props;
 ---
 
 <div class="relative min-w-0">
-  <a href={href} class="brand-lockup text-praxis-deep" aria-label="MVZ Gomaringen – Startseite">
+  <a href={href} class="brand-lockup text-praxis-deep">
     <img src={`${baseUrl}images/brand/landschaft-c-192.webp`} width="192" height="139" alt="" class="brand-mark" />
     <span class="brand-copy">
       <span class="brand-name">MVZ Gomaringen</span>
       <span class="brand-practice">Praxis Dr. Schilling · Hausarzt</span>
+      <span class="sr-only">Startseite</span>
     </span>
   </a>
   <ChristmasEgg />

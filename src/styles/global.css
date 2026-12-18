@@ -87,62 +87,6 @@ body {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 
-.hero-copy {
-  animation: rise-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(1.5%, -1.5%, 0) scale(1.03);
-  }
-}
-
-.hero-photo {
-  animation: drift 28s ease-in-out infinite;
-  transform-origin: 60% 40%;
-}
-
-.hero-scrim {
-  background:
-    linear-gradient(
-      105deg,
-      rgba(12, 36, 33, 0.82) 0%,
-      rgba(12, 36, 33, 0.62) 40%,
-      rgba(12, 36, 33, 0.32) 68%,
-      rgba(12, 36, 33, 0.2) 100%
-    ),
-    linear-gradient(to top, rgba(12, 36, 33, 0.58) 0%, transparent 46%);
-}
-
-@media (min-width: 1024px) {
-  .hero-scrim {
-    background:
-      linear-gradient(
-        105deg,
-        rgba(12, 36, 33, 0.78) 0%,
-        rgba(12, 36, 33, 0.52) 36%,
-        rgba(12, 36, 33, 0.28) 62%,
-        rgba(12, 36, 33, 0.16) 100%
-      ),
-      linear-gradient(to top, rgba(12, 36, 33, 0.5) 0%, transparent 42%);
-  }
-}
-
 .site-header {
   background-color: var(--bg-soft);
 }
@@ -202,10 +146,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .hero-copy,
-  .hero-photo {
-    animation: none !important;
   }
 }

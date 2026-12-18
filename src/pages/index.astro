@@ -4,55 +4,29 @@ import oeffnungszeiten from '../data/oeffnungszeiten.json';
 import { praxis } from '../data/praxis';
 import MainLayout from '../layouts/MainLayout.astro';
 import Brand from '../components/Brand.astro';
+import Hinweise from '../components/Hinweise.astro';
 
+const schliesstage = hinweise.flatMap(hinweis => hinweis.geschlossenAm ?? []);
 const navigation = [
-  ['#schwerpunkt', 'Schwerpunkt'],
-  ['#manuelle-medizin', 'Manuelle Medizin'],
-  ['#leistungen', 'Leistungen'],
+  ['#termin', 'Termin & Rezepte'],
+  ['#oeffnungszeiten', 'Öffnungszeiten'],
+  ['#kontakt', 'Anfahrt & Kontakt'],
   ['#team', 'Team'],
-  ['#termin', 'Termin'],
-  ['#leitbild', 'Leitbild'],
-  ['#kontakt', 'Kontakt']
+  ['#leistungen', 'Leistungen'],
+  ['#manuelle-medizin', 'Manuelle Medizin']
 ];
-
-const leitbild = [
-  {
-    title: 'Drei Generationen, eine Praxis',
-    text: 'Manche unserer Patientinnen und Patienten kennen wir, seit sie selbst noch Kinder waren – und behandeln inzwischen schon ihre eigenen Kinder oder Enkel. Wir sehen nicht nur Befunde und Werte, sondern Menschen mit einer Geschichte. Wer zu uns kommt, muss nicht immer alles von Anfang an erzählen – wir wissen oft schon, woher jemand kommt und was ihn beschäftigt.'
-  },
-  {
-    title: 'Vertrauen, das über Jahre wächst',
-    text: 'Diese Verbindung über Generationen hinweg ist für uns eine Verantwortung, die wir ernst nehmen. Sie bedeutet, dass wir uns Zeit nehmen, zuhören und nachfragen – auch dann, wenn ein Termin eng getaktet ist. Gleichzeitig bleiben wir fachlich auf dem aktuellen Stand, bilden uns regelmäßig fort und passen unsere Abläufe an, wenn wir merken, dass es besser geht.'
-  },
-  {
-    title: 'Miteinander statt nebeneinander',
-    text: 'Eine Praxis mit langer Geschichte lebt von einem Team, das zusammenhält. Wir gehen offen miteinander um, unterstützen uns gegenseitig und sprechen Probleme an, statt sie zu verschweigen. Nur so können wir die Qualität halten, die unsere Patientinnen und Patienten seit Jahrzehnten von uns erwarten.'
-  },
-  {
-    title: 'Erreichbar, wenn es zählt',
-    text: 'Gerade bei dringenden Anliegen wissen unsere Patientinnen und Patienten: Hier werden wir gehört. Wir sind gut erreichbar, bemühen uns um zeitnahe Termine und finden auch kurzfristig eine Lösung, wenn es nötig ist.'
-  }
+const telefon = 'M6 3H3C2 13 11 22 21 21V16L16 14L14 16Q9 14 8 10L10 8L8 3Z';
+const schnellzugriffe = [
+  { href: '#termin', titel: 'Termin & Rezepte', kurz: 'Termin', icon: telefon },
+  { href: '#oeffnungszeiten', titel: 'Öffnungszeiten', icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6V12L16 14' },
+  { href: '#kontakt', titel: 'Anfahrt & Parken', kurz: 'Anfahrt', icon: 'M20 10Q20 15 12 22Q4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0' }
 ];
-
 const leistungen = [
-  'Laboruntersuchungen',
-  'EKG',
-  'Langzeit-Blutdruckmessung',
-  'Lungenfunktionstest',
-  'Schellong-Test',
-  'Impfungen',
-  'Wundversorgung',
-  'Ohrspülung (IGeL-Leistung)',
-  'Früherkennungsuntersuchungen für Kinder und Jugendliche (U1–U9, J1)',
-  'Gesundheitsuntersuchung (Check-up 35)',
-  'Hautkrebs-Screening',
-  'Vorsorge für Männer ab 45 Jahren',
-  'DMP Diabetes mellitus',
-  'Präoperative Untersuchungen',
-  'Jugendarbeitsschutzuntersuchungen',
-  'Führerscheinuntersuchung',
-  'Psychosomatische Grundversorgung',
-  'Reset-Therapie – besonders schonende manuelle Therapie'
+  { titel: 'Vorsorge & Impfungen', angebote: ['Impfungen', 'Gesundheitsuntersuchung (Check-up 35)', 'Hautkrebs-Screening', 'Vorsorge für Männer ab 45 Jahren'] },
+  { titel: 'Kinder & Jugendliche', angebote: ['Früherkennung für Kinder (U1–U9) und Jugendliche (J1)', 'Jugendarbeitsschutzuntersuchungen'] },
+  { titel: 'Labor & Diagnostik', angebote: ['Laboruntersuchungen', 'EKG und Langzeit-Blutdruckmessung', 'Lungenfunktionstest', 'Kreislaufuntersuchung (Schellong-Test)'] },
+  { titel: 'Behandlung & Begleitung', angebote: ['Wundversorgung', 'Psychosomatische Grundversorgung', 'Strukturierte Betreuung bei Diabetes mellitus (DMP)', 'Ohrspülung als individuelle Gesundheitsleistung (IGeL)'] },
+  { titel: 'Untersuchungen für OP & Führerschein', angebote: ['Untersuchungen vor einer Operation', 'Führerscheinuntersuchungen'] }
 ];
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
@@ -64,19 +38,19 @@ const aerzte = [
     name: 'Dr. Bernd Schilling',
     qualifications: ['Facharzt für Allgemeinmedizin', 'Chirotherapie'],
     image: `${baseUrl}images/team/dr-schilling-2026.webp`,
-    imagePosition: 'object-[60%_top]'
+    imagePosition: 'object-[60%_25%]'
   },
   {
     name: 'Julie Osmaston',
     qualifications: ['Fachärztin für Allgemeinmedizin'],
     image: `${baseUrl}images/team/j-osmaston.webp`,
-    imagePosition: 'object-top'
+    imagePosition: 'object-[center_43%]'
   },
   {
     name: 'Dr. Cornelia Riesner',
     qualifications: ['Fachärztin für Allgemeinmedizin'],
     image: `${baseUrl}images/team/dr-riesner.webp`,
-    imagePosition: 'object-top'
+    imagePosition: 'object-[center_18%]'
   }
 ];
 
@@ -95,8 +69,8 @@ const teamImage = `${baseUrl}images/team/praxis-team.jpg`;
 const teamImageWebpSrcset = `${baseUrl}images/team/praxis-team-1200.webp 1200w, ${baseUrl}images/team/praxis-team-2000.webp 2000w`;
 
 const notfall = [
-  { label: 'Notarzt / Rettungsdienst', nummer: '112' },
-  { label: 'Ärztlicher Bereitschaftsdienst', nummer: '116 117' },
+  { label: 'Lebensbedrohlicher Notfall', nummer: '112', hinweis: 'Rufen Sie sofort den Rettungsdienst.' },
+  { label: 'Ärztlicher Bereitschaftsdienst', nummer: '116 117', hinweis: 'Außerhalb der Sprechzeiten, wenn die Behandlung nicht bis zur nächsten Sprechstunde warten kann und keine Lebensgefahr besteht.' },
   { label: 'Apothekenbereitschaft', nummer: '0800 0022833' },
   { label: 'Giftnotruf Baden-Württemberg', nummer: '0761 19240' }
 ];
@@ -136,15 +110,13 @@ const structuredData = {
       closes
     }))
   ),
-  specialOpeningHoursSpecification: hinweise.flatMap((hinweis) =>
-    (hinweis.geschlossenAm ?? []).map((datum) => ({
-      '@type': 'OpeningHoursSpecification',
-      validFrom: datum,
-      validThrough: datum,
-      opens: '00:00',
-      closes: '00:00'
-    }))
-  )
+  specialOpeningHoursSpecification: schliesstage.map((datum) => ({
+    '@type': 'OpeningHoursSpecification',
+    validFrom: datum,
+    validThrough: datum,
+    opens: '00:00',
+    closes: '00:00'
+  }))
 };
 ---
 
@@ -157,7 +129,7 @@ const structuredData = {
           <a href={href} class="link-underline hover:text-praxis-accent">{label}</a>
         ))}
       </nav>
-      <div class="ml-auto flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <a
           href={`tel:${praxis.phoneTel}`}
           aria-label={`Praxis anrufen: ${praxis.phoneDisplay}`}
@@ -219,92 +191,9 @@ const structuredData = {
     });
   </script>
 
-  <main id="start">
-    <section
-      class="border-b border-praxis-highlight/40 bg-praxis-highlight/15"
-      aria-label="Praxishinweise"
-      data-hinweise
-      hidden={hinweise.length === 0}
-    >
-      <div class="section-pad py-4 sm:py-5">
-        <noscript>
-          <p class="mb-3 text-sm text-[color:var(--text-soft)]">
-            Ohne JavaScript werden Hinweise nicht automatisch nach Datum gefiltert.
-            Bitte beachten Sie das jeweils genannte Datum.
-          </p>
-        </noscript>
-        {
-          hinweise.map((hinweis) => (
-            <article
-              class="flex gap-3 border-l-4 border-praxis-highlight pl-4 sm:items-center sm:gap-4 sm:pl-5 [&[hidden]]:hidden"
-              data-hinweis
-              data-sichtbar-ab={hinweis.sichtbarAb}
-              data-sichtbar-bis={hinweis.sichtbarBis}
-            >
-              <svg
-                class="mt-0.5 h-5 w-5 shrink-0 text-praxis-deep sm:mt-0 sm:h-6 sm:w-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path stroke-linecap="round" d="M12 10v6m0-9h.01" />
-              </svg>
-              <div class="sm:flex sm:items-baseline sm:gap-3">
-                <h2 class="text-base font-semibold text-praxis-deep sm:shrink-0">{hinweis.titel}</h2>
-                <p class="mt-1 text-sm max-sm:leading-relaxed text-[color:var(--text-soft)] sm:mt-0 sm:text-base">
-                  {hinweis.text}
-                </p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <script is:inline>
-      (() => {
-        const bereich = document.querySelector('[data-hinweise]');
-        const hinweise = Array.from(bereich.querySelectorAll('[data-hinweis]'), (element) => ({
-          element,
-          sichtbarAb: Date.parse(element.getAttribute('data-sichtbar-ab')),
-          sichtbarBis: Date.parse(element.getAttribute('data-sichtbar-bis'))
-        }));
-        if (!hinweise.length) return;
-        let timer;
-
-        const aktualisieren = () => {
-          clearTimeout(timer);
-          const jetzt = Date.now();
-          // Also recover from clock changes without waiting for a distant boundary.
-          let naechstePruefung = jetzt + 60_000;
-          let hatAktuelleHinweise = false;
-
-          hinweise.forEach(({ element, sichtbarAb, sichtbarBis }) => {
-            const istSichtbar = jetzt >= sichtbarAb && jetzt < sichtbarBis;
-
-            element.toggleAttribute('hidden', !istSichtbar);
-            hatAktuelleHinweise ||= istSichtbar;
-            for (const grenze of [sichtbarAb, sichtbarBis]) {
-              if (grenze > jetzt) naechstePruefung = Math.min(naechstePruefung, grenze);
-            }
-          });
-
-          bereich.toggleAttribute('hidden', !hatAktuelleHinweise);
-          timer = setTimeout(aktualisieren, naechstePruefung - jetzt);
-        };
-
-        aktualisieren();
-        window.addEventListener('pageshow', aktualisieren);
-        window.addEventListener('focus', aktualisieren);
-        document.addEventListener('visibilitychange', aktualisieren);
-      })();
-    </script>
-
-    <!-- Hero: Ortsfoto vollflächig, Brand zuerst -->
-    <section class="relative min-h-[88vh] overflow-hidden bg-praxis-deep text-white">
+  <main id="start" class="bg-white/90 text-praxis-deep">
+    <Hinweise label="Praxishinweise" />
+    <section class="relative bg-praxis-deep text-white">
       <picture>
         <source
           type="image/avif"
@@ -317,7 +206,7 @@ const structuredData = {
           sizes="(max-width: 640px) 1400px, 100vw"
         />
         <img
-          class="hero-photo absolute inset-0 h-full w-full motion-reduce:scale-105 object-cover object-[center_38%]"
+          class="absolute inset-0 h-full w-full object-cover object-[center_88%]"
           src={`${baseUrl}images/hero/gomaringen-tal.jpg`}
           alt="Blick über Gomaringen am Morgen"
           width="3976"
@@ -326,275 +215,164 @@ const structuredData = {
           decoding="async"
         />
       </picture>
-      <div class="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
-
-      <div class="section-pad relative flex min-h-[88vh] flex-col justify-center py-28 sm:py-32">
-        <div class="hero-copy max-w-3xl">
-          <h1 class="mt-8 text-2xl font-medium max-sm:leading-snug text-white sm:text-3xl lg:text-[2.15rem] lg:leading-snug">
-            Hausärztliche Versorgung für Menschen jeden Alters – Manuelle Medizin
+      <div class="absolute inset-0 bg-linear-to-r from-[var(--bg-deep)]/95 via-[var(--bg-deep)]/75 to-[var(--bg-deep)]/65 md:via-[var(--bg-deep)]/60 md:to-[var(--bg-deep)]/25 lg:to-transparent"></div>
+      <div class="section-pad relative py-10 sm:py-16">
+          <h1 class="text-[clamp(1.85rem,9vw,3.35rem)] leading-[1.09] font-medium md:text-[clamp(2.25rem,4.25vw,3.35rem)]">
+            Ihre Hausarztpraxis<br />in Gomaringen
           </h1>
-          <p class="mt-5 text-lg font-medium max-sm:leading-relaxed text-white sm:text-xl">
-            Schön, dass Sie uns gefunden haben!
-          </p>
-          <p class="mt-2 text-base max-sm:leading-relaxed text-white-85 sm:text-lg">
-            Wir begleiten Menschen in jeder Lebenslage, oft über Jahrzehnte.
-          </p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a
-              href={`tel:${praxis.phoneTel}`}
-              class="rounded-md bg-white px-5 py-3 text-sm font-semibold text-praxis-deep shadow-lift transition hover:bg-praxis-soft"
-            >
-              Termin telefonisch vereinbaren
-            </a>
-            <a
-              href="#oeffnungszeiten"
-              class="rounded-md border border-white-45 px-5 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white-10"
-            >
-              Öffnungszeiten
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Schwerpunkt -->
-    <section id="schwerpunkt" class="border-y border-[color:var(--line)] bg-white-50">
-      <div class="section-pad py-20 sm:py-24">
-        <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-accent">Unser Schwerpunkt</p>
-        <h2 class="mt-3 max-w-3xl text-3xl font-semibold text-praxis-deep sm:text-4xl">
-          Hausärztliche Versorgung für Menschen jeden Alters
-        </h2>
-        <p class="mt-5 max-w-3xl text-lg leading-relaxed text-[color:var(--text-soft)]">
-          Im Mittelpunkt stehen Sie und Ihre Gesundheit – von der Vorsorge über akute Beschwerden bis zur
-          langfristigen Begleitung chronischer Erkrankungen. Wir sind Ihre erste Anlaufstelle im Alltag und kennen
-          oft die Geschichte hinter dem aktuellen Anliegen.
-        </p>
-      </div>
-    </section>
-
-    <!-- Manuelle Medizin – Besonderheit -->
-    <section id="manuelle-medizin" class="relative overflow-hidden bg-praxis-deep text-white">
-      <div
-        class="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(47,111,122,0.45),transparent_70%)]"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(196,163,90,0.2),transparent_70%)]"
-        aria-hidden="true"
-      ></div>
-
-      <div class="section-pad relative grid gap-10 py-20 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div>
-          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-highlight">
-            Besonders bei uns
-          </p>
-          <h2 class="mt-3 text-3xl font-semibold sm:text-4xl">Manuelle Medizin</h2>
-          <p class="mt-5 max-w-xl text-lg leading-relaxed text-white-80">
-            Zusätzlich zur hausärztlichen Versorgung bieten wir Manuelle Medizin an. Blockaden, Verspannungen und Funktionsstörungen behandeln wir mit
-            gezielten, schonenden Techniken.
-          </p>
-          <p class="mt-4 max-w-xl leading-relaxed text-white-70">
-            Sprechen Sie uns an, wenn Beschwerden am
-            Bewegungsapparat Sie belasten – wir prüfen gemeinsam, was für Sie passt.
-          </p>
-        </div>
-
-        <aside class="border border-white-15 bg-white-5 p-7 backdrop-blur-xs">
-          <h3 class="text-xl font-semibold">Was Sie erwarten können</h3>
-          <ul class="mt-5 space-y-4 text-white-80">
-            <li class="flex gap-3">
-              <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-praxis-highlight"></span>
-              <span>Reset-Therapie – eine besonders schonende manuelle Therapie als besondere Kompetenz unserer Praxis</span>
-            </li>
-            <li class="flex gap-3">
-              <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-praxis-highlight"></span>
-              <span>Individuelle Untersuchung mit Blick auf Haltung, Bewegung und Beschwerdebild</span>
-            </li>
-          </ul>
-          <a
-            href={`tel:${praxis.phoneTel}`}
-            class="mt-8 inline-flex rounded-md bg-praxis-highlight px-4 py-2.5 text-sm font-semibold text-praxis-deep transition hover:brightness-110"
-          >
-            Termin telefonisch vereinbaren
+          <p class="mt-4 max-w-md text-lg leading-relaxed sm:text-xl">Seit über 100 Jahren begleiten wir Familien in Gomaringen. Heute in der dritten Generation.</p>
+          <a href={`tel:${praxis.phoneTel}`} class="mt-5 inline-flex items-center gap-2 rounded-md bg-white px-4 py-3 font-semibold text-praxis-deep hover:bg-praxis-soft">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d={telefon} /></svg>
+            Praxis anrufen: {praxis.phoneDisplay}
           </a>
-        </aside>
       </div>
     </section>
 
-    <!-- Leistungen -->
-    <section id="leistungen" class="section-pad py-20 sm:py-24">
-      <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-accent">Ärztliche Leistungen</p>
-      <h2 class="mt-3 text-3xl font-semibold text-praxis-deep sm:text-4xl">Unser Leistungsspektrum</h2>
-      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-[color:var(--text-soft)]">
-        Von Vorsorge und Diagnostik bis zur psychosomatischen und chronischen Betreuung – ein Überblick über
-        unser Spektrum in der hausärztlichen Versorgung.
-      </p>
+    <nav aria-label="Schnellzugriffe" class="border-b border-[var(--line)] bg-praxis-mist">
+      <div class="section-pad grid grid-cols-[1fr_auto_1fr] divide-x divide-[var(--line)] py-3 sm:grid-cols-3">
+        {schnellzugriffe.map(({href, titel, kurz, icon}) => (
+          <a href={href} class="group flex flex-col items-center justify-center gap-1 px-2 py-1 text-center text-sm font-semibold sm:flex-row sm:gap-3 sm:py-3 sm:text-base lg:text-lg">
+            <svg class="size-5 shrink-0 text-praxis-mid sm:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
+            <span class="underline-offset-4 group-hover:underline">
+              <span class="max-sm:sr-only">{titel}</span>
+              <span class="sm:hidden" aria-hidden="true">{kurz ?? titel}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </nav>
 
-      <ul class="mt-10 grid gap-x-10 gap-y-5 border-t border-[color:var(--line)] pt-8 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          leistungen.map((item) => (
-            <li class="flex items-start gap-3 text-[color:var(--text-soft)]">
-              <svg
-                class="mt-0.5 h-5 w-5 shrink-0 text-praxis-mid"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <circle cx="10" cy="10" r="8" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="m6.75 10.25 2 2 4.5-4.5" />
-              </svg>
-              <span class="leading-relaxed">{item}</span>
-            </li>
-          ))
-        }
+    <section id="team" class="section-pad py-10 md:py-16">
+      <div id="leitbild" class="grid items-center gap-7 md:grid-cols-2 md:gap-14">
+        <figure>
+          <img src={teamImage} srcset={teamImageWebpSrcset} sizes="(max-width: 768px) 100vw, 540px" alt="Unser Praxisteam vor dem Eingang" width="3200" height="2133" class="w-full rounded-xl" />
+          <figcaption class="mt-3 border-l-2 border-praxis-highlight pl-3 text-sm leading-relaxed text-[var(--text-soft)]">Von links: {team.join(', ')}.</figcaption>
+        </figure>
+        <div>
+          <p class="mb-3 flex items-center gap-3 text-sm font-semibold tracking-widest text-praxis-mid uppercase before:h-0.5 before:w-9 before:bg-praxis-highlight">Unser Team</p>
+          <h2 class="text-3xl font-medium text-balance sm:text-[2.6rem] sm:leading-tight">Drei Generationen, eine Praxis</h2>
+          <p class="mt-5 text-lg leading-relaxed">Manche unserer Patientinnen und Patienten kennen wir schon seit ihrer Kindheit. Heute kommen sie mit ihren eigenen Kindern und Enkeln zu uns in die Lindenstraße.</p>
+          <p class="mt-4 text-lg leading-relaxed">Dass wir so viele Familien über Jahrzehnte begleiten dürfen, bedeutet uns viel.</p>
+          <p class="mt-4 text-lg leading-relaxed">Und wenn Sie zum ersten Mal zu uns kommen, freuen wir uns darauf, Sie kennenzulernen.</p>
+        </div>
+      </div>
+      <h3 class="mt-12 flex items-center gap-6 text-2xl font-medium after:h-px after:flex-1 after:bg-[var(--line)] sm:text-3xl">Ihre Ärztinnen und Ärzte</h3>
+      <ul class="mt-6 grid gap-6 md:grid-cols-3">
+        {aerzte.map((arzt) => (
+          <li>
+            <figure class="flex items-center gap-4 md:flex-col md:items-start">
+              <img src={arzt.image} alt={`Porträt von ${arzt.name}`} loading="lazy" class:list={['aspect-square w-1/3 max-w-36 shrink-0 rounded-xl object-cover md:aspect-[6/5] md:w-full md:max-w-none', arzt.imagePosition]} />
+              <figcaption>
+                <p class="font-[Fraunces] text-xl leading-tight font-medium lg:text-2xl">{arzt.name}</p>
+                {arzt.qualifications.map((item) => <p class="mt-1 text-[var(--text-soft)]">{item}</p>)}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
       </ul>
     </section>
 
-    <!-- Team -->
-    <section id="team" class="border-y border-[color:var(--line)] bg-white-50">
-      <div class="section-pad py-20 sm:py-24">
-        <div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:gap-14">
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-accent">Menschen vor Ort</p>
-            <h2 class="mt-3 text-3xl font-semibold text-praxis-deep sm:text-4xl">Ärztinnen, Ärzte und Team</h2>
-            <p class="mt-4 text-lg leading-relaxed text-[color:var(--text-soft)]">
-              Als eingespieltes Praxisteam begleiten wir Patientinnen und Patienten oft über viele Jahre.
-            </p>
-          </div>
+    <div class="bg-praxis-mist">
+      <div class="section-pad grid items-start gap-8 py-10 lg:grid-cols-2 lg:gap-16 lg:py-16">
+        <section id="termin" class="leading-relaxed lg:pt-8">
+          <h2 class="text-3xl font-medium sm:text-4xl">Termin & Rezepte</h2>
+          <p class="mt-4 text-lg">Bitte vereinbaren Sie vor Ihrem Besuch telefonisch einen Termin.</p>
+          <a href={`tel:${praxis.phoneTel}`} class="mt-5 inline-flex items-center gap-3 rounded-md bg-praxis-deep px-5 py-3 text-lg font-semibold text-white hover:bg-praxis-mid">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d={telefon} /></svg>
+            {praxis.phoneDisplay}
+          </a>
+          <h3 class="mt-7 border-t border-[var(--line)] pt-6 text-xl font-medium">Rezepte und Überweisungen</h3>
+          <p class="mt-2">Wiederholungsrezepte und Überweisungen bestellen Sie unter derselben Nummer. In der Regel können Sie beides am Folgetag abholen.</p>
+          <h3 class="mt-6 text-xl font-medium">Zum ersten Mal bei uns?</h3>
+          <p class="mt-2">Am Telefon erfahren Sie, ob wir Sie derzeit aufnehmen können und was Sie zum ersten Termin mitbringen sollten.</p>
+        </section>
+        <section id="oeffnungszeiten" class="rounded-xl bg-white px-3 py-6 min-[375px]:px-5 sm:p-8">
+          <h2 class="mb-5 text-3xl font-medium sm:text-4xl">Öffnungszeiten</h2>
+          <Hinweise label="Hinweise zu den Öffnungszeiten" />
+          <p id="heute-geschlossen" hidden class="mt-4 font-semibold">Heute ist die Praxis geschlossen.</p>
+          <table class="mt-3 w-full text-center text-sm tabular-nums min-[375px]:text-base sm:text-lg">
+            <thead class="text-sm text-[var(--text-soft)] sm:text-base"><tr><th class="py-3 text-left">Tag</th><th>Vormittag</th><th>Nachmittag</th></tr></thead>
+            <tbody>{oeffnungszeiten.map(({tag, zeiten}) => (
+              <tr data-tag={tag} class="group border-t border-[var(--line)] aria-[current=date]:bg-praxis-mist aria-[current=date]:font-semibold">
+                <th scope="row" class="py-3 pl-1 text-left font-semibold">
+                  {tag}<span class="hidden text-xs text-praxis-mid group-aria-[current=date]:block">Heute</span>
+                </th>
+                {[zeiten[0], zeiten[1]].map(zeit => <td>{zeit ? `${zeit.map(t => t.replace(/^0/, '').replace(/:00$/, '')).join('–')} Uhr` : <span class="text-praxis-mid"><span aria-hidden="true">–</span><span class="sr-only">geschlossen</span></span>}</td>)}
+              </tr>
+            ))}</tbody>
+          </table>
+          <script define:vars={{ schliesstage }}>
+            const zeilen = document.querySelectorAll('#oeffnungszeiten [data-tag]');
+            const geschlossen = document.getElementById('heute-geschlossen');
+            const timeZone = 'Europe/Berlin';
+            const datum = new Intl.DateTimeFormat('sv-SE', { timeZone });
+            const wochentag = new Intl.DateTimeFormat('de-DE', { timeZone, weekday: 'long' });
 
-          <figure>
-            <div class="overflow-hidden bg-praxis-mist">
-              <picture>
-                <source type="image/webp" srcset={teamImageWebpSrcset} sizes="(max-width: 1024px) 100vw, 720px" />
-                <img
-                  src={teamImage}
-                  alt="Das gesamte Praxisteam des MVZ Gomaringen vor der Praxis."
-                  class="h-auto w-full object-cover"
-                  width="3200"
-                  height="2133"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-            </div>
-            <figcaption class="mt-4 text-[color:var(--text-soft)]">
-              <span class="font-semibold text-praxis-deep">Praxisteam</span><br />
-              Von links nach rechts: {team.join(', ')}.
-            </figcaption>
-          </figure>
+            function markiereHeute() {
+              const jetzt = new Date();
+              const tag = schliesstage.includes(datum.format(jetzt)) ? null : wochentag.format(jetzt);
+              let praxistag = false;
+              for (const zeile of zeilen) {
+                if (zeile.dataset.tag === tag) {
+                  zeile.setAttribute('aria-current', 'date');
+                  praxistag = true;
+                } else {
+                  zeile.removeAttribute('aria-current');
+                }
+              }
+              geschlossen.hidden = praxistag;
+            }
+
+            markiereHeute();
+            setInterval(markiereHeute, 60_000);
+            window.addEventListener('pageshow', markiereHeute);
+            document.addEventListener('visibilitychange', markiereHeute);
+          </script>
+          <p class="mt-3 text-[var(--text-soft)]">Termine nach <a class="font-semibold text-praxis-deep underline underline-offset-4" href={`tel:${praxis.phoneTel}`}>telefonischer Vereinbarung</a>.</p>
+        </section>
+      </div>
+    </div>
+
+    <section id="leistungen" class="section-pad py-12 lg:py-16">
+      <h2 class="text-3xl font-medium sm:text-4xl">Unsere Leistungen</h2>
+      <p id="schwerpunkt" class="mt-4 max-w-3xl text-lg leading-relaxed">Wir sind für Kinder und Erwachsene da, bei akuten Beschwerden ebenso wie zur Vorsorge und zur langfristigen Betreuung bei chronischen Erkrankungen.</p>
+      <div class="mt-8 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>{leistungen.map(({titel, angebote}) => (
+          <details class="group border-b border-[var(--line)] first:border-t">
+            <summary class="flex cursor-pointer items-center justify-between gap-3 py-4 text-lg font-semibold hover:text-praxis-accent group-open:text-praxis-mid">{titel}<span class="text-2xl font-normal group-open:hidden" aria-hidden="true">+</span><span class="hidden text-2xl font-normal group-open:block" aria-hidden="true">−</span></summary>
+            <ul class="list-disc space-y-1 pl-5 pb-5 leading-relaxed text-[var(--text-soft)] marker:text-praxis-highlight">
+              {angebote.map(angebot => <li>{angebot}</li>)}
+            </ul>
+          </details>
+        ))}</div>
+        <div id="manuelle-medizin" class="rounded-xl bg-praxis-mist p-6 leading-relaxed sm:p-9">
+          <p class="mb-3 flex items-center gap-3 text-sm font-semibold tracking-widest text-praxis-mid uppercase before:h-0.5 before:w-9 before:bg-praxis-highlight">Unser Schwerpunkt</p>
+          <h3 class="text-2xl font-medium sm:text-3xl">Manuelle Medizin</h3>
+          <p class="mt-4">Wenn der Rücken schmerzt, der Nacken verspannt ist oder Bewegungen schwerfallen, kann eine manuelle Untersuchung sinnvoll sein.</p>
+          <p class="mt-3">Mit unseren Händen untersuchen wir, wie beweglich Ihre Muskeln und Gelenke sind. Anschließend besprechen wir gemeinsam, welche Behandlung für Sie infrage kommt.</p>
+          <p class="mt-3">Eine Besonderheit unserer Praxis ist die Reset-Therapie, eine besonders schonende Form der manuellen Behandlung.</p>
+          <a href={`tel:${praxis.phoneTel}`} class="mt-5 inline-block font-semibold underline underline-offset-4 hover:text-praxis-accent">Termin telefonisch vereinbaren</a>
         </div>
-
-        <h3 class="mt-16 text-xl font-semibold text-praxis-deep">Ärztliche Leitung</h3>
-        <ul class="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            aerzte.map((arzt) => (
-              <li>
-                <figure>
-                  <div class="aspect-[4/5] overflow-hidden bg-praxis-mist">
-                    <img
-                      src={arzt.image}
-                      alt={`Portrait von ${arzt.name}`}
-                      class={`h-full w-full object-cover ${arzt.imagePosition}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <figcaption class="mt-4 border-l-2 border-praxis-accent pl-4 text-praxis-deep">
-                    <p class="text-lg">{arzt.name}</p>
-                    {arzt.qualifications && (
-                      <ul class="mt-1 space-y-0.5 text-sm leading-relaxed text-[color:var(--text-soft)]">
-                        {arzt.qualifications.map((item) => (
-                          <li>{item}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </figcaption>
-                </figure>
-              </li>
-            ))
-          }
-        </ul>
       </div>
     </section>
-
-    <!-- Termin -->
-    <section id="termin" class="section-pad py-20 sm:py-24">
-      <div class="max-w-2xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-accent">Terminvergabe</p>
-        <h2 class="mt-3 text-3xl font-semibold text-praxis-deep sm:text-4xl">Termin vereinbaren</h2>
-        <p class="mt-4 leading-relaxed text-[color:var(--text-soft)]">
-          Wir sind eine Bestellpraxis – bitte vereinbaren Sie Ihren Termin immer vorab. Termine vergeben wir
-          derzeit telefonisch unter{' '}
-          <a href={`tel:${praxis.phoneTel}`} class="font-semibold text-praxis-deep link-underline">{praxis.phoneDisplay}</a>.
-        </p>
-        <p class="mt-4 leading-relaxed text-[color:var(--text-soft)]">
-          Wiederholungsrezepte und Überweisungen können Sie telefonisch anfordern und in der Regel am Folgetag
-          abholen.
-        </p>
-        <a
-          href={`tel:${praxis.phoneTel}`}
-          class="mt-8 inline-flex rounded-md bg-praxis-deep px-5 py-3 text-sm font-semibold text-white transition hover:bg-praxis-mid"
-        >
-          Jetzt anrufen: {praxis.phoneDisplay}
-        </a>
-      </div>
-    </section>
-
-    <!-- Leitbild -->
-    <section id="leitbild" class="section-pad py-20 sm:py-24">
-      <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-accent">Unser Leitbild</p>
-      <h2 class="mt-3 max-w-2xl text-3xl font-semibold text-praxis-deep sm:text-4xl">
-        Was uns als Praxis ausmacht
-      </h2>
-      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-[color:var(--text-soft)]">
-        Für alle, die mehr über unsere Haltung wissen möchten: Vier Grundsätze begleiten unsere Arbeit –
-        vom ersten Gespräch bis zur langfristigen Betreuung.
-      </p>
-
-      <div class="mt-12 grid gap-10 md:grid-cols-2">
-        {
-          leitbild.map((item, index) => (
-            <article class="border-t border-[color:var(--line)] pt-6">
-              <span class="text-sm font-semibold text-praxis-accent">0{index + 1}</span>
-              <h3 class="mt-2 text-2xl font-semibold text-praxis-deep">{item.title}</h3>
-              <p class="mt-4 leading-relaxed text-[color:var(--text-soft)]">{item.text}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- Kontakt & Zeiten -->
     <section id="kontakt" class="border-t border-[color:var(--line)] bg-[color:var(--bg-deep)] text-white">
-      <div class="section-pad grid gap-12 py-20 sm:py-24 lg:grid-cols-3">
+      <div class="section-pad grid gap-10 py-12 md:grid-cols-2 md:py-16 lg:gap-16">
         <div>
-          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-praxis-highlight">Kontakt</p>
-          <h2 class="mt-3 text-3xl font-semibold">So erreichen Sie uns</h2>
-          <address class="mt-6 not-italic leading-relaxed text-white-80">
+          <h2 class="text-3xl font-medium">Anfahrt & Kontakt</h2>
+          <address class="mt-5 not-italic leading-relaxed text-white-85">
             {praxis.legalName}<br />
-            {praxis.street}<br />
-            {praxis.zip} {praxis.city}
+            <strong class="text-lg font-medium text-white">{praxis.street}, {praxis.zip} {praxis.city}</strong>
           </address>
           <p class="mt-5 space-y-1 text-white-80">
             <a href={`tel:${praxis.phoneTel}`} class="block font-semibold text-white link-underline">Telefon: {praxis.phoneDisplay}</a>
-            <span class="block">Fax: {praxis.faxDisplay}</span>
           </p>
 
-          <div class="mt-6 text-sm leading-relaxed text-white-75">
-            <h3 class="font-sans text-sm font-semibold tracking-normal text-white-80">Für ärztliche Kolleginnen und Kollegen</h3>
-            <p class="mt-2">KIM: <span class="break-all">{praxis.kimAddress}</span></p>
-            <p class="mt-1">Nur über KIM erreichbar, nicht per normaler E-Mail.</p>
-          </div>
-
-          <div class="mt-8 border-t border-white-10 pt-6">
-            <h3 class="text-xl font-semibold">Anfahrt & Parken</h3>
-            <p class="mt-3 text-sm leading-relaxed text-white-75">
-              Die Zufahrt zur Praxis erfolgt über die Lindenstraße. Patientenparkplätze befinden sich im
-              Innenhof entlang der Zufahrt. Der Praxiseingang liegt am Ende des Hofbereichs und ist
-              barrierefrei zugänglich.
-            </p>
+          <div class="mt-6 border-t border-white/20 pt-6">
+            <dl class="grid gap-x-4 gap-y-1 text-white-85 sm:grid-cols-[auto_1fr] sm:gap-y-3">
+              <dt class="font-semibold text-white">Zufahrt</dt><dd>Von der Lindenstraße in den Innenhof</dd>
+              <dt class="font-semibold text-white max-sm:mt-2">Parkplätze</dt><dd>Entlang der Zufahrt im Innenhof</dd>
+              <dt class="font-semibold text-white max-sm:mt-2">Eingang</dt><dd>Barrierefrei am Ende des Hofes</dd>
+            </dl>
             <a
               href="https://www.google.de/maps/dir/?api=1&amp;destination=48.4559661%2C9.1008052"
               class="mt-5 inline-flex items-center gap-2 rounded-md border border-white-35 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white-10"
@@ -609,38 +387,28 @@ const structuredData = {
           </div>
         </div>
 
-        <div id="oeffnungszeiten">
-          <h3 class="text-xl font-semibold">Öffnungszeiten</h3>
-          <dl class="mt-5 space-y-3 text-sm">
-            {
-              oeffnungszeiten.map((eintrag) => (
-                <div class="grid grid-cols-[7rem_1fr] gap-2 border-b border-white-10 pb-2">
-                  <dt class="font-semibold text-white">{eintrag.tag}</dt>
-                  <dd class="text-white-75">{eintrag.zeiten.map((zeit) => zeit.map((uhrzeit) => uhrzeit.replace(/^0/, '')).join(' – ')).join(' und ')} Uhr</dd>
-                </div>
-              ))
-            }
-          </dl>
-          <p class="mt-4 text-sm text-white-65">Bitte immer vorab einen Termin vereinbaren.</p>
-        </div>
-
         <div>
-          <h3 class="text-xl font-semibold">Im Notfall</h3>
-          <ul class="mt-5 space-y-3 text-sm">
+          <h2 class="text-3xl font-medium">Wichtige Rufnummern</h2>
+          <ul class="mt-3">
             {
               notfall.map((eintrag) => (
-                <li class="border-b border-white-10 pb-2">
-                  <p class="text-white-65">{eintrag.label}</p>
+                <li class="grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-white/20 py-1">
+                  <p class:list={eintrag.hinweis ? 'font-semibold' : 'text-white-85'}>{eintrag.label}</p>
                   <a
                     href={`tel:${eintrag.nummer.replace(/\s/g, '')}`}
-                    class="font-semibold text-white link-underline"
+                    aria-label={`${eintrag.label}: ${eintrag.nummer}`}
+                    class="inline-flex min-h-11 shrink-0 items-center text-lg font-semibold whitespace-nowrap text-white hover:underline"
                   >
                     {eintrag.nummer}
                   </a>
+                  {eintrag.hinweis && <p class="col-span-full pb-3 leading-relaxed text-white-85">{eintrag.hinweis}</p>}
                 </li>
               ))
             }
           </ul>
+          <h3 class="mt-7 text-xl font-medium">Für ärztliche Kolleginnen und Kollegen</h3>
+          <p class="mt-3 text-white-85">Fax: {praxis.faxDisplay}<br />KIM: <span class="break-all">{praxis.kimAddress}</span></p>
+          <p class="mt-1 text-sm text-white-80">Nur über KIM erreichbar, nicht per normaler E-Mail.</p>
         </div>
       </div>
     </section>

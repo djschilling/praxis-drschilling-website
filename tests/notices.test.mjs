@@ -6,7 +6,7 @@ import { hinweise } from '../src/data/hinweise.ts';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
-  .map((match) => match[1]).find((source) => source.includes("'[data-hinweise]'"));
+  .map((match) => match[1]).find((source) => source.includes("'[data-hinweis]'"));
 assert.ok(script, 'Built page must include notice filtering');
 
 // Execute the shipped script with a controllable clock and minimal DOM.
@@ -26,7 +26,7 @@ function notices(start, ranges) {
     querySelectorAll: () => items,
     toggleAttribute(name, hidden) { this.hidden = hidden; }
   };
-  document.querySelector = () => section;
+  document.currentScript = { previousElementSibling: section };
   runInNewContext(script, {
     window, document,
     Date: class extends Date { static now() { return now; } },
@@ -105,5 +105,37 @@ test('search engines get the actual closure dates, not the announcement period',
     assert.equal(entry.validThrough, entry.validFrom);
     assert.equal(entry.opens, '00:00');
     assert.equal(entry.closes, '00:00');
+  }
+});
+
+test('opening hours mark the Berlin weekday but never a weekend or announced closure', () => {
+  const source = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1]).find((code) => code.includes('heute-geschlossen'));
+  const rows = [...html.matchAll(/data-tag="([^"]+)"/g)].map(([, tag]) => ({
+    dataset: { tag },
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; }
+  }));
+  const closed = {};
+  const document = Object.assign(new EventTarget(), {
+    querySelectorAll: () => rows,
+    getElementById: () => closed
+  });
+  let now = new Date('2026-07-05T21:59:00Z');
+  runInNewContext(source, {
+    document, window: new EventTarget(), setInterval() {},
+    Date: class extends Date { constructor() { super(now); } }
+  });
+  function check(instant, expected) {
+    now = new Date(instant);
+    document.dispatchEvent(new Event('visibilitychange'));
+    const marked = rows.filter(row => row['aria-current'] === 'date');
+    assert.deepEqual(marked.map(row => row.dataset.tag), expected, instant);
+    assert.equal(closed.hidden, expected.length > 0, instant);
+  }
+  check('2026-07-05T21:59:00Z', []);
+  check('2026-07-05T22:00:00Z', ['Montag']);
+  for (const date of hinweise.flatMap(notice => notice.geschlossenAm ?? [])) {
+    check(`${date}T12:00:00Z`, []);
   }
 });

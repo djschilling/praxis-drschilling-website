@@ -1,0 +1,85 @@
+---
+import { hinweise } from '../data/hinweise';
+const { label } = Astro.props;
+---
+<section
+  class="border-b border-praxis-highlight/40 bg-praxis-highlight/15"
+  aria-label={label}
+  data-hinweise
+  hidden={hinweise.length === 0}
+>
+  <div class="mx-auto max-w-6xl space-y-2 px-4 py-3">
+    <noscript>
+      <p class="mb-3 text-sm text-[color:var(--text-soft)]">
+        Ohne JavaScript werden Hinweise nicht automatisch nach Datum gefiltert.
+        Bitte beachten Sie das jeweils genannte Datum.
+      </p>
+    </noscript>
+    {
+      hinweise.map((hinweis) => (
+        <article
+          class="flex items-center justify-center gap-3 [&[hidden]]:hidden"
+          data-hinweis
+          data-sichtbar-ab={hinweis.sichtbarAb}
+          data-sichtbar-bis={hinweis.sichtbarBis}
+        >
+          <svg
+            class="mt-0.5 h-5 w-5 shrink-0 text-praxis-deep sm:mt-0 sm:h-6 sm:w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" d="M12 10v6m0-9h.01" />
+          </svg>
+          <div>
+            <p class="text-sm text-praxis-deep sm:text-base">
+              <strong>{hinweis.titel}:</strong> {hinweis.text}
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const bereich = document.currentScript.previousElementSibling;
+    const hinweise = Array.from(bereich.querySelectorAll('[data-hinweis]'), (element) => ({
+      element,
+      sichtbarAb: Date.parse(element.getAttribute('data-sichtbar-ab')),
+      sichtbarBis: Date.parse(element.getAttribute('data-sichtbar-bis'))
+    }));
+    if (!hinweise.length) return;
+    let timer;
+
+    const aktualisieren = () => {
+      clearTimeout(timer);
+      const jetzt = Date.now();
+      // Also recover from clock changes without waiting for a distant boundary.
+      let naechstePruefung = jetzt + 60_000;
+      let hatAktuelleHinweise = false;
+
+      hinweise.forEach(({ element, sichtbarAb, sichtbarBis }) => {
+        const istSichtbar = jetzt >= sichtbarAb && jetzt < sichtbarBis;
+
+        element.toggleAttribute('hidden', !istSichtbar);
+        hatAktuelleHinweise ||= istSichtbar;
+        for (const grenze of [sichtbarAb, sichtbarBis]) {
+          if (grenze > jetzt) naechstePruefung = Math.min(naechstePruefung, grenze);
+        }
+      });
+
+      bereich.toggleAttribute('hidden', !hatAktuelleHinweise);
+      timer = setTimeout(aktualisieren, naechstePruefung - jetzt);
+    };
+
+    aktualisieren();
+    window.addEventListener('pageshow', aktualisieren);
+    window.addEventListener('focus', aktualisieren);
+    document.addEventListener('visibilitychange', aktualisieren);
+  })();
+</script>
